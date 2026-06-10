@@ -1,8 +1,12 @@
 {
   "name": "we4free-research-intake",
-  "version": "0.2.0",
-  "description": "Research Ingestion + Evidence Scoring + Autonomous Patch Suggestion lane",
+  "version": "0.3.0",
+  "description": "Research Ingestion + Evidence Scoring + Autonomous Patch Suggestion lane + Solana Launch Intake",
   "main": "dist/cli/research-intake.js",
+  "bin": {
+    "research-intake": "dist/cli/research-intake.js",
+    "launch-intake": "dist/cli/launch-intake.js"
+  },
   "scripts": {
     "prebuild": "node -e \"const fs=require('fs');try{fs.rmSync('dist',{recursive:true})}catch{}\"",
     "build": "tsc",
@@ -19,7 +23,7 @@
   "devDependencies": {
     "@types/node": "^20.0.0",
     "ts-node": "^10.9.2",
-    "typescript": "^5.4.0",
+    "typescript": "^5.9.3",
     "vitest": "^4.1.6"
   }
 }

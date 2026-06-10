@@ -172,3 +172,81 @@ export interface TrustScoreEntry {
   decay_factor: number;
   accumulated_weight: number;
 }
+
+// ─── Phase A: Launch Intake Lane ───
+
+export type RiskFlag =
+  | 'mintable'
+  | 'freezeable'
+  | 'mutable_metadata'
+  | 'high_holder_concentration'
+  | 'creator_balance_risk'
+  | 'no_jupiter_route'
+  | 'suspicious_price'
+  | 'bundler_activity'
+  | 'sniper_activity'
+  | 'low_liquidity'
+  | 'inorganic_trading'
+  | 'mayhem_mode';
+
+export interface LaunchCandidate {
+  id: string;           // Token mint address
+  source: 'birdeye-meme' | 'birdeye-listing' | 'helius-webhook' | 'dexscreener' | 'jupiter';
+  mintAddress: string;
+  symbol?: string;
+  name?: string;
+  creatorAddress: string;
+  createdAt: string;    // ISO timestamp
+  initialLiquidity?: number;
+  firstSeenAt: string;
+  platform: 'pump_dot_fun' | 'pump_swap' | 'raydium' | 'orca' | 'unknown';
+  idempotencyKey: string; // For dedup across sources
+  sourceTrace?: string[]; // URLs/sources that reported this token
+}
+
+export interface CreatorEntity {
+  address: string;
+  firstSeenAt: string;
+  launchCount: number;
+  graduatedCount: number;
+  totalVolume?: number;
+  creatorBehaviorScore?: number; // 0-1, based on wallet patterns
+  feeClaimSuccessRate?: number;  // % of launches where fees were claimed successfully
+  platformsUsed: string[];
+  isLikelyBundler: boolean;
+  isLikelySniper: boolean;
+}
+
+export interface PaperDecision {
+  id: string;
+  candidateId: string;
+  evaluatedAt: string;
+  creatorScore: number;        // 0-1
+  structureScore: number;      // 0-1
+  microstructureScore: number; // 0-1
+  attentionScore: number;      // 0-1
+  executionScore: number;      // 0-1
+  compositeScore: number;      // weighted average
+  riskFlags: RiskFlag[];
+  recommendedAction: 'paper_buy' | 'paper_sell' | 'monitor' | 'discard';
+  reasoning: string;
+}
+
+// Signed paper decision packet for lane routing
+export interface SignedLaunchPacket {
+  packet_type: 'launch_suggestion';
+  target_lane: 'kucoin' | 'research' | 'swarm' | 'archivist';
+  confidence: number;
+  candidate_id: string;
+  creator_address: string;
+  mint_address: string;
+  why_it_matters: string;
+  suggested_action: 'paper_buy' | 'paper_sell' | 'monitor' | 'discard';
+  risk: 'low' | 'medium' | 'high';
+  risk_flags: RiskFlag[];
+  requires_human_review: boolean;
+  source_trace: string[];
+  created_at: string;
+  signature: string;
+  signing_key_id: string;
+}
